@@ -42,7 +42,7 @@ export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, on
   controls.enableDamping=true;controls.dampingFactor=.07;controls.enablePan=false;
   controls.minDistance=2.5;controls.maxDistance=700;controls.rotateSpeed=.7;controls.zoomSpeed=.8;
   const ZERO=new THREE.Vector3();
-  const homePos=()=>new THREE.Vector3(0,.509,.86).multiplyScalar(114*Math.max(1,1.15/(camera.aspect||1))*(cfg.trueScale?1.7:1));
+  const homePos=()=>new THREE.Vector3(0,.509,.86).multiplyScalar(114*Math.max(1,((camera.aspect||1)<1?1.7:1.15)/(camera.aspect||1))*(cfg.trueScale?1.7:1));
 
   scene.add(new THREE.AmbientLight(0x4a5478,.6));
   scene.add(new THREE.PointLight(0xfff2dd,1.5,0));
@@ -255,7 +255,7 @@ export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, on
     reset(){highlight(null);focusId=null;fly={home:true,t0:performance.now()}},
     view(kind){
       highlight(null);focusId=null;
-      const f=Math.max(1,1.15/(camera.aspect||1))*(cfg.trueScale?1.7:1);
+      const f=Math.max(1,((camera.aspect||1)<1?1.7:1.15)/(camera.aspect||1))*(cfg.trueScale?1.7:1);
       const pos=kind==='top'?new THREE.Vector3(0,1,.0001).multiplyScalar(170*f):new THREE.Vector3(0,.04,1).multiplyScalar(135*f);
       fly={home:true,pos,t0:performance.now()};
     },

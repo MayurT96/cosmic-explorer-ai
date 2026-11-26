@@ -422,3 +422,13 @@ select.field{max-width:300px}
 :root[data-theme="light"] .footer-link:hover {
   color: var(--accent);
 }
+
+/* Mobile: one scrollable button row so the 3D view stays visible */
+@media (max-width:760px){
+  .hud{flex-wrap:nowrap;overflow-x:auto;top:8px;left:8px;right:8px;padding-bottom:4px;scrollbar-width:none}
+  .hud::-webkit-scrollbar{display:none}
+  .hud>*{flex:0 0 auto;white-space:nowrap}
+  .hud .btn{font-size:12px;padding:5px 9px}
+  .hint,.note{display:none}
+  .panel{max-height:40%}
+}
