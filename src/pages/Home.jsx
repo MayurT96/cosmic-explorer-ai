@@ -27,6 +27,7 @@ export default function Home() {
 
   const [selected, setSelected] = useState(null);
   const [glError, setGlError] = useState('');
+  const [sceneReady, setSceneReady] = useState(false);
   const [tour, setTour] = useState(false);
   const [trueScale, setTrueScale] = useState(false);
   const [dateMode, setDateMode] = useState(false);
@@ -81,7 +82,8 @@ export default function Home() {
       cfg: cfg.current,
       onSelect: (id) => select(id, true, true),
       onDate: syncDate,
-      onError: setGlError,
+      onError: (msg) => { setGlError(msg); setSceneReady(true); },
+      onReady: () => setSceneReady(true),
     });
     engine.current = eng;
     if (eng) {
@@ -241,6 +243,12 @@ export default function Home() {
       <h1 className="sr-only">Solar System explorer</h1>
       <div className="stage" ref={stageRef}>
         <div ref={glRef} style={{ position: 'absolute', inset: 0 }} />
+        {!sceneReady && !glError && (
+          <div className="stage-loader" role="status">
+            <span className="spinner" aria-hidden="true" />
+            <span>Loading 3D Solar System…</span>
+          </div>
+        )}
         {glError && <div className="gl-error">{glError}</div>}
         <div className="labels" ref={labelsRef} />
 

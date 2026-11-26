@@ -1,4 +1,5 @@
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from './context/AppContext.jsx';
 import Home from './pages/Home.jsx';
 import Compare from './pages/Compare.jsx';
@@ -39,6 +40,18 @@ function View({ children, className = '', noScroll = false, showFooter = false }
 
 export default function App() {
   const { user, theme, toggleTheme, lang, toggleLang } = useApp();
+  const loc = useLocation();
+  const tabsRef = useRef(null);
+
+  useEffect(() => {
+    const nav = tabsRef.current;
+    if (!nav) return;
+    const active = nav.querySelector('a[aria-current="page"]');
+    if (!active) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  }, [loc.pathname, lang]);
+
   return (
     <div className="app">
       <header className="top">
@@ -50,7 +63,7 @@ export default function App() {
           </svg>
           <span>Cosmic Explorer AI</span>
         </Link>
-        <nav className="tabs" aria-label="Sections">
+        <nav className="tabs" ref={tabsRef} aria-label="Sections">
           {TABS.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'}>
               <T>{label}</T>

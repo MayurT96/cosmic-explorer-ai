@@ -30,11 +30,13 @@ const MOONS={
 };
 
 /* ---------- 3D scene ---------- */
-export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, onError }){
+export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, onError, onReady }){
   
   let renderer;
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:true})}catch(e){onError('This browser could not start WebGL, so the 3D view is unavailable.');return null}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  const smallScreen=window.innerWidth<=760;
+  const maxRatio=()=>window.innerWidth<=760?1.5:2;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,maxRatio()));
   renderer.setClearColor(0x03050c,1);
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(48,1,.1,2500);
@@ -53,7 +55,7 @@ export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, on
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(arr,3));
     return new THREE.Points(g,new THREE.PointsMaterial({color,size,sizeAttenuation:false,transparent:true,opacity:.9}));
   }
-  scene.add(starField(3200,1.3,0xcfd8ff));scene.add(starField(260,2.4,0xffffff));
+  scene.add(starField(smallScreen?1600:3200,1.3,0xcfd8ff));scene.add(starField(smallScreen?140:260,2.4,0xffffff));
 
   const objs={},pickables=[];
   SOLAR.forEach(p=>{
@@ -103,7 +105,7 @@ export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, on
 
   /* asteroid belt between Mars and Jupiter */
   const belt=(()=>{
-    const n=1800,arr=new Float32Array(n*3);
+    const n=smallScreen?900:1800,arr=new Float32Array(n*3);
     for(let i=0;i<n;i++){const t=Math.random()*Math.PI*2,r=26.4+Math.random()*4.6;arr[i*3]=Math.cos(t)*r;arr[i*3+1]=(Math.random()-.5)*.9;arr[i*3+2]=Math.sin(t)*r}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(arr,3));
     const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0x9aa3b8,size:1.4,sizeAttenuation:false,transparent:true,opacity:.75}));
@@ -144,7 +146,7 @@ export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, on
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight;
     if(!w||!h)return;
-    W=w;H=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    W=w;H=h;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,maxRatio()));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     if(!placed){placed=true;camera.position.copy(homePos());controls.target.copy(ZERO);controls.update()}
   }
   const ro=window.ResizeObserver?new ResizeObserver(resize):null;if(ro)ro.observe(stage);
@@ -183,8 +185,9 @@ export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, on
   canvas.addEventListener('pointerleave',()=>{if(hovId){objs[hovId].label.classList.remove('hov');hovId=null;canvas.style.cursor=''}});
 
   /* render loop */
-  const tmp=new THREE.Vector3();let last=performance.now();let sc=0;let raf=0;
+  const tmp=new THREE.Vector3();let last=performance.now();let sc=0;let raf=0;let readyFired=false;
   function frame(now){
+    if(disposed||document.hidden){raf=0;return}
     raf=requestAnimationFrame(frame);
     const dt=Math.min(.05,(now-last)/1000);last=now;
     if(!cfg.active||!W)return;
@@ -232,20 +235,26 @@ export function createScene({ canvas, stage, labelsEl, cfg, onSelect, onDate, on
     }
     controls.update();
     renderer.render(scene,camera);
+    if(!readyFired){readyFired=true;if(onReady)onReady()}
     if(showLabels){
       Object.keys(objs).forEach(k=>{
         const o=objs[k];tmp.copy(o.group.position);tmp.y+=o.data.r*(k==='sun'?rsS:rsP);tmp.project(camera);
-        if(tmp.z>1||tmp.z<-1){o.label.style.display='none';return}
+        if(tmp.z>1||tmp.z<-1||tmp.x<-0.96||tmp.x>0.96||tmp.y<-0.96||tmp.y>0.96){o.label.style.display='none';return}
         o.label.style.display='';
         o.label.style.transform=`translate(${((tmp.x*.5+.5)*W).toFixed(1)}px,${((-tmp.y*.5+.5)*H).toFixed(1)}px) translate(-50%,-135%)`;
       });
     }
   }
-  raf=requestAnimationFrame(frame);
+  function onVis(){
+    if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0}}
+    else if(!disposed&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}
+  }
+  document.addEventListener('visibilitychange',onVis);
+  if(!document.hidden)raf=requestAnimationFrame(frame);
 
   return {
     snapshot(){renderer.render(scene,camera);return canvas.toDataURL('image/png')},
-    dispose(){disposed=true;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);if(ro)ro.disconnect();controls.dispose();renderer.dispose()},
+    dispose(){disposed=true;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('resize',resize);if(ro)ro.disconnect();controls.dispose();renderer.dispose()},
     resize,
     focus(id,doFly){
       highlight(id);

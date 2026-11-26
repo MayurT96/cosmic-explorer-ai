@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as api from '../services/api.js';
 import T from '../components/T.jsx';
@@ -11,9 +11,15 @@ export default function Missions() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('');
+    setList(null);
     api.getMissions().then(setList).catch((e) => setError(e.message));
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const shown = (list || []).filter((m) => filter === 'all' || m.by === filter);
 
@@ -28,8 +34,18 @@ export default function Missions() {
           <button key={id} className="btn" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>
         ))}
       </div>
-      {error && <div className="banner">Could not load missions: {error}</div>}
-      {!list && !error && <p className="muted">Loading missions…</p>}
+      {error && (
+        <div className="banner" role="alert">
+          Could not load missions: {error}{' '}
+          <button className="btn" type="button" onClick={load}>Try again</button>
+        </div>
+      )}
+      {!list && !error && (
+        <div className="loader" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <span>Loading missions…</span>
+        </div>
+      )}
       <div className="mlist">
         {shown.map((m) => (
           <article className="mis" key={m.y + m.n}>

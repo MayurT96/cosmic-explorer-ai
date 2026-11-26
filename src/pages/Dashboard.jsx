@@ -74,7 +74,7 @@ function AuthForm() {
             <p className="fine" style={{ margin: 0 }}>Full-Stack & Creative Developer</p>
           </div>
         </div>
-        <p className="p-blurb" style={{ fontSize: 13, margin: '12px 0 14px', color: 'var(--muted)' }}>
+        <p className="p-blurb" style={{ fontSize: 14, margin: '12px 0 14px', color: 'var(--muted)' }}>
           Cosmic Explorer AI is built using React, Three.js 3D WebGL, and astronomy algorithms. Explore more web apps, creative designs, and interactive engineering on my portfolio.
         </p>
         <a
@@ -103,7 +103,13 @@ function ApodCard() {
 
   const body = () => {
     if (failed) return <p className="muted" style={{ margin: 0 }}>Today’s picture could not be loaded right now.</p>;
-    if (!apod) return <p className="muted" style={{ margin: 0 }}>Loading…</p>;
+    if (!apod)
+      return (
+        <div className="loader" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <span>Loading…</span>
+        </div>
+      );
     const text = apod.explanation || '';
     return (
       <>
@@ -211,7 +217,7 @@ export default function Dashboard() {
             <p className="fine" style={{ margin: 0 }}>Creator of Cosmic Explorer AI</p>
           </div>
         </div>
-        <p className="p-blurb" style={{ fontSize: 13, margin: '12px 0 14px', color: 'var(--muted)' }}>
+        <p className="p-blurb" style={{ fontSize: 14, margin: '12px 0 14px', color: 'var(--muted)' }}>
           Thank you for exploring! This project features real-time 3D planetary physics, exoplanetary data, and space observation tools. Discover more interactive applications and engineering work on my developer portfolio.
         </p>
         <a

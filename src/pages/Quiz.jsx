@@ -11,9 +11,15 @@ export default function Quiz() {
   const [error, setError] = useState('');
   const [round, setRound] = useState(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('');
+    setBank(null);
     api.getQuiz().then(setBank).catch((e) => setError(e.message));
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const start = useCallback((b) => {
     const order = [...b.keys()].sort(() => Math.random() - 0.5).slice(0, Math.min(QN, b.length));
@@ -28,8 +34,26 @@ export default function Quiz() {
     if (round && round.done && round.score > best) setBest(round.score);
   }, [round, best, setBest]);
 
-  if (error) return <div className="page"><div className="banner">Could not load the quiz: {error}</div></div>;
-  if (!bank || !round) return <div className="page"><p className="muted">Loading quiz…</p></div>;
+  if (error) {
+    return (
+      <div className="page">
+        <div className="banner" role="alert">
+          Could not load the quiz: {error}{' '}
+          <button className="btn" type="button" onClick={load}>Try again</button>
+        </div>
+      </div>
+    );
+  }
+  if (!bank || !round) {
+    return (
+      <div className="page">
+        <div className="loader" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <span>Loading quiz…</span>
+        </div>
+      </div>
+    );
+  }
 
   const total = round.order.length;
 

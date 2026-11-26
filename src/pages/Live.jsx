@@ -61,10 +61,16 @@ function Status({ s, run }) {
   if (s.error)
     return (
       <div className="banner" role="alert">
-        {s.error} <button className="btn" onClick={run}>Try again</button>
+        {s.error} <button className="btn" type="button" onClick={run}>Try again</button>
       </div>
     );
-  if (s.loading && !s.data) return <p className="muted">Loading…</p>;
+  if (s.loading && !s.data)
+    return (
+      <div className="loader" role="status">
+        <span className="spinner" aria-hidden="true" />
+        <span>Loading…</span>
+      </div>
+    );
   return null;
 }
 
@@ -96,7 +102,12 @@ function Iss() {
     <div className="card">
       <h2>International Space Station, live</h2>
       {err && <div className="banner" role="alert">{err} Retrying every few seconds.</div>}
-      {!info && !err && <p className="muted">Locating the station…</p>}
+      {!info && !err && (
+        <div className="loader" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <span>Locating the station…</span>
+        </div>
+      )}
       {trail.length > 0 && <IssMap trail={trail} />}
       {info && (
         <dl className="stats" style={{ marginTop: 10 }}>

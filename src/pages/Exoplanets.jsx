@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as api from '../services/api.js';
 import { fmtR, fmtP } from '../data/planets.js';
@@ -97,12 +97,36 @@ export default function Exoplanets() {
   const [filter, setFilter] = useState('all');
   const [sel, setSel] = useState('proxima-b');
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('');
+    setList(null);
     api.getExoplanets().then(setList).catch((e) => setError(e.message));
   }, []);
 
-  if (error) return <div className="page"><div className="banner">Could not load exoplanets: {error}</div></div>;
-  if (!list) return <div className="page"><p className="muted">Loading exoplanets…</p></div>;
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (error) {
+    return (
+      <div className="page">
+        <div className="banner" role="alert">
+          Could not load exoplanets: {error}{' '}
+          <button className="btn" type="button" onClick={load}>Try again</button>
+        </div>
+      </div>
+    );
+  }
+  if (!list) {
+    return (
+      <div className="page">
+        <div className="loader" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <span>Loading exoplanets…</span>
+        </div>
+      </div>
+    );
+  }
 
   const shown = list.filter((p) => matches(p, filter));
   const p = list.find((x) => x.id === sel && matches(x, filter)) || shown[0] || list[0];

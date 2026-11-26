@@ -48,6 +48,8 @@ export function AppProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f5fb' : '#05070f');
     write('cea-theme', theme);
     write('cea-lang', lang);
   }, [theme, lang]);
